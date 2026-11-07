@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-1">Welcome, {{ user.get_full_name|default:user.username }}</h4>
+{% if student %}
+<p class="text-muted mb-4">
+    {{ student.current_class|default:"No class assigned" }} &middot;
+    {{ student.current_session|default:"No session assigned" }} &middot;
+    Admission No. {{ student.admission_number }}
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Fee Status</div>
+                {% if fee_summary %}
+                    <div class="fs-5 fw-bold {% if fee_summary.outstanding > 0 %}text-danger{% else %}text-success{% endif %}">
+                        &#8358;{{ fee_summary.outstanding|floatformat:2 }}
+                    </div>
+                    <div class="small text-muted">outstanding of &#8358;{{ fee_summary.total_due|floatformat:2 }}</div>
+                    <a href="{% url 'students:my_fees' %}" class="small">View details</a>
+                {% else %}
+                    <div class="text-muted small">No fees recorded yet</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Recent Results</div>
+                <div class="fs-5 fw-bold">{{ recent_results|length }}</div>
+                <div class="small text-muted">approved subject scores</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Upcoming Assignments</div>
+                <div class="fs-5 fw-bold">{{ upcoming_assignments|length }}</div>
+                <div class="small text-muted">due soon</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-2">Quick Links</div>
+                <a href="{% url 'students:id_card' %}" class="d-block small">View ID Card</a>
+                <a href="{% url 'students:academic_history' %}" class="d-block small">Academic History</a>
+                <a href="{% url 'students:profile' %}" class="d-block small">Update Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Recent Results</div>
+            <div class="card-body">
+                {% if recent_results %}
+                <div class="table-responsive">
+<table class="table table-sm mb-0">
+                    <thead><tr><th>Subject</th><th>Term</th><th>Score</th><th>Grade</th></tr></thead>
+                    <tbody>
+                        {% for r in recent_results %}
+                        <tr>
+                            <td>{{ r.subject.name }}</td>
+                            <td>{{ r.term }}</td>
+                            <td>{{ r.total_score }}</td>
+                            <td>{{ r.grade }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+                {% else %}
+                <p class="text-muted mb-0">No approved results yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Upcoming Assignments</div>
+            <div class="card-body">
+                {% if upcoming_assignments %}
+                <ul class="list-unstyled mb-0">
+                    {% for a in upcoming_assignments %}
+                    <li class="mb-2">
+                        <strong>{{ a.title }}</strong> ({{ a.subject.name }})<br>
+                        <span class="small text-muted">Due {{ a.deadline }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No assignments due.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Announcements</div>
+            <div class="card-body">
+                {% if announcements %}
+                <ul class="list-unstyled mb-0">
+                    {% for ann in announcements %}
+                    <li class="mb-2">
+                        <strong>{{ ann.title }}</strong>
+                        <span class="small text-muted">&mdash; {{ ann.posted_at|date:"M j, Y" }}</span>
+                        <div class="small">{{ ann.body|truncatewords:25 }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No announcements right now.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    No student profile is linked to this account. Please contact the school administrator.
+</div>
+{% endif %}
+{% endblock %}

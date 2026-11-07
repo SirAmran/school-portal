@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ child.user.get_full_name }}{% endblock %}
+{% block content %}
+<h4 class="mb-1">{{ child.user.get_full_name }}</h4>
+<p class="text-muted mb-4">
+    {{ child.admission_number }} &middot; {{ child.current_class|default:"-" }} &middot; {{ child.current_session|default:"-" }}
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Outstanding Fees</div>
+            <div class="fs-5 fw-bold {% if fee_summary.outstanding > 0 %}text-danger{% else %}text-success{% endif %}">
+                &#8358;{{ fee_summary.outstanding|floatformat:2 }}
+            </div>
+            <div class="small text-muted">of &#8358;{{ fee_summary.total_due|floatformat:2 }} total</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Attendance Rate</div>
+            {% if attendance_rate is not None %}
+            <div class="fs-5 fw-bold">{{ attendance_rate }}%</div>
+            <div class="small text-muted">{{ attendance_present }} present of {{ attendance_total }} recorded days</div>
+            {% else %}
+            <div class="text-muted small">No attendance recorded yet</div>
+            {% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100"><div class="card-body">
+            <div class="text-muted small">Latest Term Average</div>
+            {% if latest_class_average %}
+            <div class="fs-5 fw-bold">{{ latest_class_average.average_score }}</div>
+            <div class="small text-muted">Class position: {{ latest_class_average.overall_position|default:"-" }}</div>
+            {% else %}
+            <div class="text-muted small">Not yet available</div>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Latest Term Results {% if latest_term %}— {{ latest_term }}{% endif %}</span>
+                {% if latest_term %}
+                <a href="{% url 'reports:report_card' child.pk latest_term.id %}" class="btn btn-sm btn-outline-dark">Report Card (PDF)</a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if latest_term_results %}
+                <div class="table-responsive">
+<table class="table table-sm mb-0">
+                    <thead><tr><th>Subject</th><th>Total</th><th>Grade</th><th>Position</th></tr></thead>
+                    <tbody>
+                        {% for r in latest_term_results %}
+                        <tr>
+                            <td>{{ r.subject.name }}</td>
+                            <td>{{ r.total_score }}</td>
+                            <td>{{ r.grade }}</td>
+                            <td>{{ r.position|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+                <p class="small text-muted mt-2 mb-0">
+                    <a href="{% url 'reports:transcript' child.pk %}">Download full academic transcript (PDF)</a>
+                </p>
+                {% else %}
+                <p class="text-muted mb-0">No approved results yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Fee Breakdown</div>
+            <div class="card-body">
+                {% if fees %}
+                <div class="table-responsive">
+<table class="table table-sm mb-0">
+                    <thead><tr><th>Category</th><th>Term</th><th>Due</th><th>Paid</th></tr></thead>
+                    <tbody>
+                        {% for fee in fees %}
+                        <tr>
+                            <td>{{ fee.category.name }}</td>
+                            <td>{{ fee.term }}</td>
+                            <td>&#8358;{{ fee.amount_due|floatformat:2 }}</td>
+                            <td>&#8358;{{ fee.amount_paid|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+                {% else %}
+                <p class="text-muted mb-0">No fee records yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">School Announcements</div>
+            <div class="card-body">
+                {% if announcements %}
+                <ul class="list-unstyled mb-0">
+                    {% for ann in announcements %}
+                    <li class="mb-2">
+                        <strong>{{ ann.title }}</strong>
+                        <span class="small text-muted">&mdash; {{ ann.posted_at|date:"M j, Y" }}</span>
+                        <div class="small">{{ ann.body|truncatewords:25 }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No announcements right now.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'parents:children_list' %}" class="btn btn-outline-secondary mt-4">Back to My Children</a>
+{% endblock %}

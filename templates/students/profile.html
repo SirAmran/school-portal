@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<h4 class="mb-4">My Profile</h4>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Academic Record (read-only)</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Admission No.</dt><dd class="col-7">{{ student.admission_number }}</dd>
+                    <dt class="col-5">Full Name</dt><dd class="col-7">{{ student.user.get_full_name }}</dd>
+                    <dt class="col-5">Gender</dt><dd class="col-7">{{ student.get_gender_display|default:"-" }}</dd>
+                    <dt class="col-5">Date of Birth</dt><dd class="col-7">{{ student.date_of_birth|default:"-" }}</dd>
+                    <dt class="col-5">Class</dt><dd class="col-7">{{ student.current_class|default:"-" }}</dd>
+                    <dt class="col-5">Session</dt><dd class="col-7">{{ student.current_session|default:"-" }}</dd>
+                    <dt class="col-5">Status</dt><dd class="col-7">{{ student.get_status_display }}</dd>
+                </dl>
+                <p class="small text-muted mt-3 mb-0">
+                    These fields are set by the school administrator. Contact the
+                    office if anything here needs correcting.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">Editable Details</div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <h6 class="text-muted">Contact</h6>
+                    {% for field in contact_form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <h6 class="text-muted mt-4">Address</h6>
+                    {% for field in address_form %}
+                    <div class="mb-3">
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-dark">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

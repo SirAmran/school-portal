@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Post Announcement{% endblock %}
+{% block content %}
+<h4 class="mb-4">Post Announcement</h4>
+
+<div class="card" style="max-width: 700px;">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-dark">Post</button>
+            <a href="{% url 'teachers:announcements_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

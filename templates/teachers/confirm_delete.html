@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Confirm Delete{% endblock %}
+{% block content %}
+<h4 class="mb-4">Confirm Delete</h4>
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>{{ object }}</strong>? This cannot be undone.
+</div>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url cancel_url %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}

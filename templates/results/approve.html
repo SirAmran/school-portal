@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Approve Results{% endblock %}
+{% block content %}
+<h4 class="mb-1">Approve Results</h4>
+<p class="text-muted mb-4">{{ assignment.subject.name }} — {{ assignment.school_class }} — {{ term }}</p>
+
+{% if pending %}
+<div class="table-responsive">
+<table class="table table-sm">
+    <thead><tr><th>Student</th><th>Total</th><th>Grade</th><th>Remark</th></tr></thead>
+    <tbody>
+        {% for r in pending %}
+        <tr>
+            <td>{{ r.student.user.get_full_name }}</td>
+            <td>{{ r.total_score }}</td>
+            <td>{{ r.grade }}</td>
+            <td>{{ r.remark }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-dark">Approve All &amp; Recalculate Positions</button>
+</form>
+{% else %}
+<div class="alert alert-secondary">No results are awaiting approval for this subject/class/term.</div>
+{% endif %}
+{% endblock %}

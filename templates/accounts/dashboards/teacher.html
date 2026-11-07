@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-1">Welcome, {{ user.get_full_name|default:user.username }}</h4>
+
+{% if teacher %}
+<p class="text-muted mb-4">Staff ID: {{ teacher.staff_id }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Classes &amp; Subjects Taught</div>
+                <div class="fs-5 fw-bold">{{ assignments_taught|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Recent Assignments Posted</div>
+                <div class="fs-5 fw-bold">{{ recent_assignments|length }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small mb-2">Quick Actions</div>
+                <a href="{% url 'teachers:my_classes' %}" class="d-block small">My Classes</a>
+                <a href="{% url 'teachers:notes_upload' %}" class="d-block small">Upload Notes</a>
+                <a href="{% url 'teachers:assignments_create' %}" class="d-block small">Create Assignment</a>
+                <a href="{% url 'teachers:announcements_create' %}" class="d-block small">Post Announcement</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Assigned Classes &amp; Subjects</div>
+            <div class="card-body">
+                {% if assignments_taught %}
+                <ul class="list-unstyled mb-0">
+                    {% for a in assignments_taught %}
+                    <li class="mb-2">
+                        <strong>{{ a.subject.name }}</strong> — {{ a.school_class }}
+                        <a href="{% url 'teachers:class_roster' a.school_class_id %}" class="small ms-2">View Roster</a>
+                        <a href="{% url 'results:entry' a.id %}" class="small ms-2">Enter Results</a>
+                        <a href="{% url 'teachers:subject_report' a.id %}" class="small ms-2">Subject Report</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No class/subject assignments yet - ask the administrator to assign you.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Recent Assignments Posted</div>
+            <div class="card-body">
+                {% if recent_assignments %}
+                <ul class="list-unstyled mb-0">
+                    {% for a in recent_assignments %}
+                    <li class="mb-2">
+                        <strong>{{ a.title }}</strong> ({{ a.subject.name }}, {{ a.school_class }})<br>
+                        <span class="small text-muted">Due {{ a.deadline }}</span>
+                        <a href="{% url 'teachers:assignment_submissions' a.id %}" class="small ms-2">Review Submissions</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No assignments posted yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">Your Recent Announcements</div>
+            <div class="card-body">
+                {% if recent_announcements %}
+                <ul class="list-unstyled mb-0">
+                    {% for ann in recent_announcements %}
+                    <li class="mb-2">
+                        <strong>{{ ann.title }}</strong>
+                        <span class="small text-muted">&mdash; {{ ann.posted_at|date:"M j, Y" }} &middot; {{ ann.get_audience_display }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">You haven't posted any announcements yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="alert alert-warning">
+    No teacher profile is linked to this account. Please contact the school administrator.
+</div>
+{% endif %}
+{% endblock %}

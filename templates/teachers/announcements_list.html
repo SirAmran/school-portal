@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My Announcements{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">My Announcements</h4>
+    <a href="{% url 'teachers:announcements_create' %}" class="btn btn-dark">Post Announcement</a>
+</div>
+
+{% if announcements %}
+<div class="table-responsive">
+<table class="table">
+    <thead><tr><th>Title</th><th>Audience</th><th>Posted</th><th>Expires</th></tr></thead>
+    <tbody>
+        {% for a in announcements %}
+        <tr>
+            <td>{{ a.title }}</td>
+            <td>{{ a.get_audience_display }}</td>
+            <td>{{ a.posted_at|date:"M j, Y" }}</td>
+            <td>{{ a.expiry_date|date:"M j, Y"|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-secondary">You haven't posted any announcements yet.</div>
+{% endif %}
+{% endblock %}

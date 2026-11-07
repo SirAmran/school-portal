@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Fee Detail{% endblock %}
+{% block content %}
+<h4 class="mb-1">{{ fee.student.user.get_full_name }} — {{ fee.category.name }}</h4>
+<p class="text-muted mb-4">{{ fee.student.admission_number }} &middot; {{ fee.session }} &middot; {{ fee.term }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Amount Due</div>
+            <div class="fs-5 fw-bold">&#8358;{{ fee.amount_due|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Amount Paid</div>
+            <div class="fs-5 fw-bold text-success">&#8358;{{ fee.amount_paid|floatformat:2 }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card"><div class="card-body">
+            <div class="text-muted small">Outstanding</div>
+            <div class="fs-5 fw-bold {% if fee.outstanding_balance > 0 %}text-danger{% else %}text-success{% endif %}">
+                &#8358;{{ fee.outstanding_balance|floatformat:2 }}
+            </div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Payment History</div>
+            <div class="card-body">
+                {% if payments %}
+                <div class="table-responsive">
+<table class="table table-sm mb-0">
+                    <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>{{ p.paid_at|date:"M j, Y H:i" }}</td>
+                            <td>&#8358;{{ p.amount|floatformat:2 }}</td>
+                            <td>{{ p.get_method_display }}</td>
+                            <td>{{ p.reference|default:"-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+</div>
+                {% else %}
+                <p class="text-muted mb-0">No payments recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Record a Payment</div>
+            <div class="card-body">
+                {% if fee.outstanding_balance > 0 %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-dark">Record Payment</button>
+                </form>
+                {% else %}
+                <div class="alert alert-success mb-0">This invoice is fully paid.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'finance:fee_list' %}" class="btn btn-outline-secondary mt-4">Back to Fee List</a>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Academic History{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Academic History</h4>
+    <a href="{% url 'reports:transcript' student.pk %}" class="btn btn-dark btn-sm">Download Full Transcript (PDF)</a>
+</div>
+
+{% if terms_overview %}
+    {% for term_data in terms_overview %}
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><strong>{{ term_data.term }}</strong> &mdash; {{ term_data.session }}</span>
+            <span class="small text-muted">
+                Term Average: <strong>{{ term_data.average }}</strong>
+                {% if term_data.overall_position %}
+                    &middot; Class Position: <strong>{{ term_data.overall_position }}</strong>
+                {% endif %}
+                &middot; <a href="{% url 'reports:report_card' student.pk term_data.term.id %}">Download Report Card</a>
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+<table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Subject</th><th>CA</th><th>Test</th><th>Exam</th>
+                        <th>Total</th><th>Grade</th><th>Position</th><th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in term_data.results %}
+                    <tr>
+                        <td>{{ r.subject.name }}</td>
+                        <td>{{ r.ca_score }}</td>
+                        <td>{{ r.test_score }}</td>
+                        <td>{{ r.exam_score }}</td>
+                        <td class="fw-bold">{{ r.total_score }}</td>
+                        <td>{{ r.grade }}</td>
+                        <td>{{ r.position|default:"-" }}</td>
+                        <td>{{ r.remark }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+</div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="alert alert-secondary">
+    No approved results are on record yet. Once your teachers submit and the
+    school approves a term's results, they'll appear here automatically.
+</div>
+{% endif %}
+{% endblock %}

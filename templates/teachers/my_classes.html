@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Classes{% endblock %}
+{% block content %}
+<h4 class="mb-4">My Classes &amp; Subjects</h4>
+
+{% if assignments %}
+<div class="table-responsive">
+<table class="table">
+    <thead><tr><th>Subject</th><th>Class</th><th>Session</th><th></th></tr></thead>
+    <tbody>
+        {% for a in assignments %}
+        <tr>
+            <td>{{ a.subject.name }}</td>
+            <td>{{ a.school_class }}</td>
+            <td>{{ a.session }}</td>
+            <td>
+                <a href="{% url 'teachers:class_roster' a.school_class_id %}" class="btn btn-sm btn-outline-dark">Roster</a>
+                <a href="{% url 'results:entry' a.id %}" class="btn btn-sm btn-outline-dark">Enter Results</a>
+                <a href="{% url 'teachers:subject_report' a.id %}" class="btn btn-sm btn-outline-dark">Report</a>
+                {% if a.report_term %}
+                <a href="{% url 'reports:class_report_cards' a.school_class_id a.report_term.id %}" class="btn btn-sm btn-outline-dark">Class Report Cards (ZIP)</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-secondary">You have no class/subject assignments yet. Ask the administrator to assign you.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My ID Card{% endblock %}
+{% block content %}
+<h4 class="mb-4">My Student ID Card</h4>
+
+<div class="row">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm" style="border-radius: 14px; overflow: hidden;">
+            <div style="background: #0b1f3a; padding: 14px 18px;">
+                <div class="text-white fw-bold" style="font-size: 0.95rem;">SECONDARY SCHOOL</div>
+                <div class="text-white-50" style="font-size: 0.7rem; letter-spacing: 1px;">STUDENT IDENTITY CARD</div>
+            </div>
+            <div style="height: 4px; background: #c9a24b;"></div>
+            <div class="card-body">
+                <div class="d-flex gap-3">
+                    <div>
+                        {% if student.user.profile_photo %}
+                            <img src="{{ student.user.profile_photo.url }}" alt="Photo"
+                                 style="width: 90px; height: 108px; object-fit: cover; border: 1px solid #0b1f3a;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center text-muted small"
+                                 style="width: 90px; height: 108px; border: 1px solid #0b1f3a;">PHOTO</div>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="small text-muted">NAME</div>
+                        <div class="fw-bold mb-2">{{ student.user.get_full_name|upper }}</div>
+                        <div class="small text-muted">ADMISSION NO.</div>
+                        <div class="fw-bold mb-2">{{ student.admission_number }}</div>
+                        <div class="small text-muted">CLASS</div>
+                        <div class="fw-bold mb-2">{{ student.current_class|default:"-" }}</div>
+                        <div class="small text-muted">SESSION</div>
+                        <div class="fw-bold">{{ student.current_session|default:"-" }}</div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    {% if id_card.qr_code %}
+                        <img src="{{ id_card.qr_code.url }}" alt="QR code" style="width: 90px; height: 90px;">
+                    {% endif %}
+                    <div class="small text-muted">Scan to verify</div>
+                </div>
+            </div>
+        </div>
+
+        <a href="{% url 'students:id_card_pdf' %}" class="btn btn-dark mt-3">
+            <i class="bi bi-download"></i> Download as PDF
+        </a>
+    </div>
+</div>
+{% endblock %}

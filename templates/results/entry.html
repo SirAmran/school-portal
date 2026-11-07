@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Enter Results{% endblock %}
+{% block content %}
+<h4 class="mb-1">{{ assignment.subject.name }} — {{ assignment.school_class }}</h4>
+<p class="text-muted mb-4">{{ assignment.session }}</p>
+
+<form method="get" class="mb-4 d-flex align-items-center gap-2">
+    <label class="mb-0 small">Term:</label>
+    <select name="term" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+        {% for t in terms %}
+        <option value="{{ t.id }}" {% if t.id == term.id %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+    </select>
+</form>
+
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="term" value="{{ term.id }}">
+    {{ formset.management_form }}
+
+    <div class="table-responsive">
+<table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>Student</th><th>CA (0-20)</th><th>Test (0-20)</th><th>Exam (0-60)</th>
+                <th>Total</th><th>Grade</th><th>Remark</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for form, result in rows %}
+            <tr>
+                <td>
+                    {{ result.student.user.get_full_name }}
+                    <div class="small text-muted">{{ result.student.admission_number }}</div>
+                    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                </td>
+                <td>{{ form.ca_score }}</td>
+                <td>{{ form.test_score }}</td>
+                <td>{{ form.exam_score }}</td>
+                <td class="fw-bold">{{ result.total_score }}</td>
+                <td>{{ result.grade }}</td>
+                <td>{{ form.teacher_remark }}</td>
+            </tr>
+            {% if form.errors %}
+            <tr><td colspan="7"><div class="text-danger small">{{ form.errors }}</div></td></tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+    <button type="submit" name="action" value="save" class="btn btn-outline-dark">Save Draft</button>
+    <button type="submit" name="action" value="submit" class="btn btn-dark">Submit for Approval</button>
+    <a href="{% url 'teachers:my_classes' %}" class="btn btn-outline-secondary">Back</a>
+</form>
+
+<p class="small text-muted mt-3">
+    Scores auto-calculate the total, grade, and remark on save. "Submit for
+    Approval" locks these in for the Super Admin to review - students and
+    parents only ever see a subject's results after they're approved.
+</p>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Notifications</h4>
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-dark btn-sm">Mark All as Read</button>
+    </form>
+</div>
+
+{% if page_obj.object_list %}
+<div class="list-group mb-4">
+    {% for n in page_obj.object_list %}
+    <div class="list-group-item {% if not n.is_read %}list-group-item-light border-start border-4 border-dark{% endif %}">
+        <div class="d-flex justify-content-between">
+            <strong>{{ n.title }}</strong>
+            <span class="small text-muted">{{ n.created_at|date:"M j, Y H:i" }}</span>
+        </div>
+        <p class="mb-1 small">{{ n.message }}</p>
+        {% if not n.is_read %}
+        <form method="post" action="{% url 'notifications:mark_read' n.id %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link btn-sm p-0">Mark as read{% if n.link %} &amp; view{% endif %}</button>
+        </form>
+        {% elif n.link %}
+        <a href="{{ n.link }}" class="small">View</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination pagination-sm">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="alert alert-secondary">No notifications yet.</div>
+{% endif %}
+{% endblock %}

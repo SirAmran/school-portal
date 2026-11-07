@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Super Admin Dashboard{% endblock %}
+{% block content %}
+<h4 class="mb-4">Welcome, {{ user.get_full_name|default:user.username }}</h4>
+<div class="alert alert-secondary">
+    <i class="bi bi-cone-striped"></i>
+    The full Super Admin dashboard (student/teacher/parent management, class
+    &amp; fee overview, announcements) is built in later phases. Authentication
+    and role-based routing are working — you're logged in as
+    <strong>{{ user.get_role_display }}</strong>.
+</div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card dashboard-stat-card p-3">
+            <span class="text-muted small">Total Students</span>
+            <span class="fs-4 fw-semibold">—</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card dashboard-stat-card p-3">
+            <span class="text-muted small">Total Teachers</span>
+            <span class="fs-4 fw-semibold">—</span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card dashboard-stat-card p-3">
+            <span class="text-muted small">Outstanding Fees</span>
+            <span class="fs-4 fw-semibold">—</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

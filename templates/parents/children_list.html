@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Children{% endblock %}
+{% block content %}
+<h4 class="mb-4">My Children</h4>
+
+{% if children %}
+<div class="row g-3">
+    {% for child in children %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title mb-1">{{ child.user.get_full_name }}</h5>
+                <p class="text-muted small mb-2">
+                    {{ child.admission_number }} &middot; {{ child.current_class|default:"No class assigned" }}
+                </p>
+                <a href="{% url 'parents:child_detail' child.id %}" class="btn btn-dark btn-sm">View Details</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary">No children are linked to your account yet. Contact the school administrator.</div>
+{% endif %}
+{% endblock %}
