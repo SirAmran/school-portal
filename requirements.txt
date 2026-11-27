@@ -1,5 +1,20 @@
-Django>=5.0,<5.2
-mysqlclient>=2.2.0
+# 5.2 is the current LTS (supported until April 2028).
+Django>=5.2,<5.3
+
+# PostgreSQL driver for Supabase (binary wheel, no build tooling needed)
+psycopg[binary]>=3.2
+dj-database-url>=2.2
+
+# Production serving
+gunicorn>=22.0
+whitenoise>=6.7
+
+# S3-compatible storage for Supabase Storage (media uploads)
+django-storages[s3]>=1.14.4
+
+# Local .env loading (no-op in production)
+python-dotenv>=1.0
+
 Pillow>=10.0.0
 qrcode>=7.4.2
 reportlab>=4.0.0

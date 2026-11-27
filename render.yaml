@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: school-portal
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn school_portal.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 120 --access-logfile -
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+
+      # Supabase Postgres — paste the Session pooler connection string.
+      - key: DATABASE_URL
+        sync: false
+
+      # Supabase Storage (optional but recommended: Render disks are ephemeral).
+      - key: SUPABASE_S3_ENDPOINT_URL
+        sync: false
+      - key: SUPABASE_S3_ACCESS_KEY_ID
+        sync: false
+      - key: SUPABASE_S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: media
+      - key: SUPABASE_S3_REGION
+        value: us-east-1

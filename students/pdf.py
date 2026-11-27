@@ -13,6 +13,15 @@ GOLD = HexColor("#c9a24b")
 WHITE = HexColor("#ffffff")
 
 
+def _image_source(field):
+    """Read a FieldFile into memory so this works with local or S3 storage."""
+    field.open("rb")
+    try:
+        return io.BytesIO(field.read())
+    finally:
+        field.close()
+
+
 def render_id_card_pdf(student, id_card):
     """
     Renders a single credit-card-sized student ID onto one PDF page.
@@ -46,7 +55,8 @@ def render_id_card_pdf(student, id_card):
     if photo_field:
         try:
             c.drawImage(
-                photo_field.path, photo_x, photo_y, width=photo_w, height=photo_h,
+                _image_source(photo_field), photo_x, photo_y,
+                width=photo_w, height=photo_h,
                 preserveAspectRatio=True, anchor="c", mask="auto",
             )
             drew_photo = True
@@ -82,7 +92,10 @@ def render_id_card_pdf(student, id_card):
     qr_y = 4 * mm_unit
     if id_card.qr_code:
         try:
-            c.drawImage(id_card.qr_code.path, qr_x, qr_y, width=qr_size, height=qr_size)
+            c.drawImage(
+                _image_source(id_card.qr_code), qr_x, qr_y,
+                width=qr_size, height=qr_size,
+            )
         except Exception:
             pass
 

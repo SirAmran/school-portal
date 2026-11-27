@@ -1,6 +1,8 @@
 # Secondary School Management Portal
 
-Django + MySQL, role-based (Super Admin / Teacher / Student / Parent).
+Django + PostgreSQL (Supabase), role-based (Super Admin / Teacher / Student / Parent).
+
+> Deploying? See [`DEPLOY.md`](DEPLOY.md) for Supabase + Render setup.
 
 This repo is being built **phase by phase**. This delivery covers:
 
@@ -372,18 +374,16 @@ Key design decisions:
 ### 2.1 Prerequisites
 
 - Python 3.11+
-- MySQL 8.x running locally
-- (Linux) `sudo apt install python3-dev default-libmysqlclient-dev build-essential pkg-config`
-  — required before `pip install mysqlclient` will build.
+- A PostgreSQL database — a free Supabase project works well (see
+  [`DEPLOY.md`](DEPLOY.md)). If `DATABASE_URL` is not set, the project
+  falls back to SQLite for local development.
 
-### 2.2 Create the database and MySQL user
+### 2.2 Database
 
-```sql
-CREATE DATABASE school_portal_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'school_portal_user'@'localhost' IDENTIFIED BY 'changeme';
-GRANT ALL PRIVILEGES ON school_portal_db.* TO 'school_portal_user'@'localhost';
-FLUSH PRIVILEGES;
-```
+Create a Supabase project and copy its **Session pooler** connection string
+into `DATABASE_URL` — step-by-step instructions are in
+[`DEPLOY.md`](DEPLOY.md). For a quick local run you can skip this and use the
+SQLite fallback.
 
 ### 2.3 Python environment
 
@@ -402,16 +402,16 @@ secrets**:
 DJANGO_SECRET_KEY=replace-with-a-long-random-string
 DJANGO_DEBUG=True
 DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-DB_NAME=school_portal_db
-DB_USER=school_portal_user
-DB_PASSWORD=changeme
-DB_HOST=127.0.0.1
-DB_PORT=3306
+DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
 ```
+
+`DATABASE_URL` may be omitted to use the SQLite fallback. See
+[`.env.example`](.env.example) for the optional Supabase Storage and email
+variables.
 
 `settings.py` reads all of these with safe local-dev fallbacks, so the app
 also runs without a `.env` file for a quick local test — just don't use the
-fallback secret key or DB password beyond your own machine.
+fallback secret key beyond your own machine.
 
 ### 2.5 Run migrations & create a superuser
 
@@ -427,8 +427,8 @@ manageable there right now, ahead of the custom role dashboards.
 
 > Models were also validated end-to-end against SQLite during development
 > (migrations apply cleanly, no field/relation errors) before being handed
-> to you configured for MySQL, so `makemigrations` / `migrate` should run
-> the same way against your MySQL database.
+> to you configured for PostgreSQL, so `makemigrations` / `migrate` run
+> the same way against Supabase Postgres.
 
 ## 3. Phase 2 — what was added
 

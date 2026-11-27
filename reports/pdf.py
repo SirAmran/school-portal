@@ -20,6 +20,15 @@ h2_style = ParagraphStyle("SectionHeading", parent=styles["Heading2"], textColor
 normal_style = styles["Normal"]
 
 
+def _image_source(field):
+    """Read a FieldFile into memory so this works with local or S3 storage."""
+    field.open("rb")
+    try:
+        return io.BytesIO(field.read())
+    finally:
+        field.close()
+
+
 def _header(student, subtitle_text):
     """School name/logo block + student photo, shared by report card and transcript."""
     elements = []
@@ -28,7 +37,7 @@ def _header(student, subtitle_text):
     photo_field = getattr(student.user, "profile_photo", None)
     if photo_field:
         try:
-            photo = Image(photo_field.path, width=25 * mm, height=30 * mm)
+            photo = Image(_image_source(photo_field), width=25 * mm, height=30 * mm)
         except Exception:
             photo = None
 
