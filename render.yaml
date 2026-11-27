@@ -27,4 +27,4 @@ services:
       - key: SUPABASE_STORAGE_BUCKET
         value: media
       - key: SUPABASE_S3_REGION
-        value: us-east-1
+        value: eu-west-1
