@@ -63,18 +63,25 @@ If you skip this, uploads still work but are lost on the next deploy.
    | `SUPABASE_S3_SECRET_ACCESS_KEY` | from step 2 |
    | `SUPABASE_STORAGE_BUCKET` | `media` |
    | `SUPABASE_S3_REGION` | your project region |
+   | `DJANGO_SUPERUSER_USERNAME` | the admin username you want, e.g. `admin` |
+   | `DJANGO_SUPERUSER_EMAIL` | your email |
+   | `DJANGO_SUPERUSER_PASSWORD` | a strong password |
 
    `DJANGO_SECRET_KEY` is generated automatically, and
    `DJANGO_DEBUG=False` is already set.
 
-4. Deploy. The build runs `pip install`, `collectstatic`, and `migrate`.
-5. Once live, open the Render **Shell** and create an admin account:
+4. Deploy. The build runs `pip install`, `collectstatic`, `migrate`, and
+   `bootstrap_admin`, which creates the Super Admin account above.
 
-   ```bash
-   python manage.py createsuperuser
-   ```
+   > Free Render web services have **no Shell tab** (paid plans only), which
+   > is why the admin is created from environment variables instead.
 
-6. Visit `https://<your-app>.onrender.com/accounts/login/`.
+5. After the first successful deploy you can delete
+   `DJANGO_SUPERUSER_PASSWORD` from Render — the command never resets an
+   existing account's password.
+
+6. Visit `https://<your-app>.onrender.com/accounts/login/` and sign in. The
+   first login asks you to set a new password.
 
 > Free Render services sleep after ~15 minutes idle; the first request after
 > that takes 30–60 seconds. Supabase free projects pause after 7 days of no

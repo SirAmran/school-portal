@@ -17,6 +17,15 @@ services:
       - key: DATABASE_URL
         sync: false
 
+      # Initial Super Admin, created on first deploy. You can remove these
+      # after you have logged in once.
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+
       # Supabase Storage (optional but recommended: Render disks are ephemeral).
       - key: SUPABASE_S3_ENDPOINT_URL
         sync: false
